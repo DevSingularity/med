@@ -1,0 +1,17 @@
+{
+  "name": "mydrop-signaling",
+  "version": "2.0.0",
+  "description": "MyDrop WebRTC signaling server",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0a0a0f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>MyDrop</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(108,99,255,0.25);
+    --green: #4ade80;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --text: #f0f0ff;
+    --muted: #7070a0;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  #app {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: calc(var(--safe-top) + 20px) 16px calc(var(--safe-bottom) + 40px);
+    max-width: 560px; margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .logo span { color: var(--accent2); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+
+  .platform-badge {
+    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em;
+    padding: 3px 8px; border-radius: 99px; text-transform: uppercase;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .platform-badge.native { color: var(--accent2); border-color: rgba(167,139,250,0.3); }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted); transition: background 0.3s, box-shadow 0.3s;
+  }
+  .status-dot.online { background: var(--green); box-shadow: 0 0 8px rgba(74,222,128,0.5); }
+  .status-dot.error { background: var(--red); }
+
+  /* ── CARDS ── */
+  .card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 20px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 0.95rem; font-weight: 600;
+    transition: all 0.15s; text-decoration: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff; box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: rgba(248,113,113,0.1); color: var(--red);
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+  .btn-full { width: 100%; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100%; flex-direction: column; align-items: center; gap: 14px; }
+  .screen.active { display: flex; }
+
+  /* ── LOBBY ── */
+  #screen-lobby { text-align: center; }
+  .hero-orb {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--accent2), var(--accent), #4c1d95);
+    box-shadow: 0 0 60px rgba(108,99,255,0.35), 0 0 120px rgba(108,99,255,0.12);
+    margin: 12px auto 22px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 60px rgba(108,99,255,0.35), 0 0 120px rgba(108,99,255,0.12); }
+    50% { box-shadow: 0 0 80px rgba(108,99,255,0.55), 0 0 140px rgba(108,99,255,0.2); }
+  }
+  .hero-title { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.04em; margin-bottom: 8px; }
+  .hero-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 26px; line-height: 1.5; }
+  .lobby-actions { display: flex; gap: 10px; width: 100%; }
+  .lobby-actions .btn { flex: 1; }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--muted); font-size: 0.75rem; width: 100%; margin: 2px 0;
+  }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .join-row { display: flex; gap: 8px; width: 100%; }
+  .input-code {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 16px;
+    color: var(--text); font-family: var(--mono); font-size: 1.1rem;
+    letter-spacing: 0.25em; text-align: center; text-transform: uppercase;
+    outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .input-code:focus { border-color: var(--accent); }
+  .input-code::placeholder { color: var(--muted); letter-spacing: 0.08em; font-size: 0.82rem; font-family: var(--sans); }
+
+  /* ── ROOM ── */
+  .room-code-display {
+    text-align: center; padding: 18px;
+    background: var(--surface2); border-radius: 12px; border: 1px solid var(--border);
+  }
+  .room-code-display .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .room-code-display .code {
+    font-family: var(--mono); font-size: 2rem; font-weight: 700;
+    letter-spacing: 0.25em; color: var(--accent2); cursor: pointer;
+  }
+  .room-code-display .hint { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+  /* QR */
+  #qr-canvas { border-radius: 12px; display: block; margin: 14px auto 0; }
+
+  /* PEERS */
+  .peers-list { display: flex; flex-direction: column; gap: 8px; }
+  .peer-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--surface2);
+    border-radius: 10px; border: 1px solid var(--border);
+    cursor: pointer; transition: border-color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .peer-item:active { transform: scale(0.98); }
+  .peer-item.selected { border-color: var(--accent); background: rgba(108,99,255,0.08); }
+  .peer-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .peer-info { flex: 1; min-width: 0; }
+  .peer-name { font-size: 0.85rem; font-weight: 600; }
+  .peer-id { font-size: 0.68rem; color: var(--muted); font-family: var(--mono); }
+  .peer-conn-status { font-size: 0.7rem; font-weight: 600; }
+  .peer-conn-status.connected { color: var(--green); }
+  .peer-conn-status.connecting { color: var(--amber); }
+
+  /* DROP ZONE */
+  .drop-zone {
+    width: 100%; border: 2px dashed var(--border); border-radius: 14px;
+    padding: 28px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .drop-zone:active, .drop-zone.drag-over {
+    border-color: var(--accent); background: rgba(108,99,255,0.05);
+  }
+  /* Hidden native file input (used as fallback for desktop) */
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .drop-icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .drop-text { font-size: 0.88rem; color: var(--muted); }
+  .drop-text strong { color: var(--text); }
+
+  .file-selected {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--surface2);
+    border-radius: 10px; border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .file-icon { font-size: 1.5rem; }
+  .file-meta { flex: 1; min-width: 0; }
+  .file-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: 0.72rem; color: var(--muted); }
+  .file-remove {
+    width: 24px; height: 24px; border-radius: 50%; border: none;
+    background: rgba(248,113,113,0.12); color: var(--red);
+    font-size: 12px; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* PROGRESS */
+  .transfer-card {
+    width: 100%; padding: 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 8px;
+  }
+  .transfer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .transfer-name { font-size: 0.88rem; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .transfer-percent { font-family: var(--mono); font-size: 0.82rem; color: var(--accent2); font-weight: 700; }
+  .progress-track { width: 100%; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.1s linear; width: 0%;
+  }
+  .transfer-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+  .transfer-speed { color: var(--accent2); }
+
+  /* RECEIVED */
+  .received-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--surface2);
+    border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .received-item .file-meta { flex: 1; }
+  .save-btn {
+    flex-shrink: 0; padding: 7px 13px; border-radius: 8px; border: none;
+    background: rgba(74,222,128,0.12); color: var(--green);
+    font-family: var(--sans); font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .save-btn:active { background: rgba(74,222,128,0.22); }
+  .save-btn.saved { background: rgba(74,222,128,0.2); }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed; bottom: calc(var(--safe-bottom) + 20px); left: 50%;
+    transform: translateX(-50%); z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    pointer-events: none; width: 90%; max-width: 360px;
+  }
+  .toast {
+    padding: 10px 18px; border-radius: 10px; width: 100%; text-align: center;
+    font-size: 0.84rem; font-weight: 500;
+    animation: toast-in 0.25s ease, toast-out 0.25s ease 2.5s forwards;
+    pointer-events: all;
+  }
+  .toast.success { background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3); color: var(--green); }
+  .toast.error { background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+  .toast.info { background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); color: var(--accent2); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+
+  .empty-state { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; }
+  .empty-state .icon { font-size: 1.8rem; margin-bottom: 8px; }
+
+  /* KEEP-AWAKE INDICATOR */
+  .awake-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.65rem; color: var(--muted);
+    padding: 3px 9px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--surface2);
+    transition: all 0.3s;
+  }
+  .awake-badge.active { color: var(--green); border-color: rgba(74,222,128,0.3); }
+
+  /* SPEED SPARKLINE */
+  .sparkline { height: 24px; width: 80px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      My<span>Drop</span>
+    </div>
+    <div class="header-right">
+      <span class="platform-badge" id="platform-badge">Web</span>
+      <span class="awake-badge" id="awake-badge">☽ screen</span>
+      <div class="status-dot" id="conn-dot"></div>
+    </div>
+  </header>
+
+  <!-- LOBBY -->
+  <div class="screen active" id="screen-lobby">
+    <div class="hero-orb"></div>
+    <h1 class="hero-title">Drop anything,<br>anywhere.</h1>
+    <p class="hero-sub">P2P · End-to-end encrypted · No cloud<br>Android · iOS · Windows · Linux · Mac</p>
+
+    <div class="lobby-actions">
+      <button class="btn btn-primary" onclick="createRoom()">⊕ New Room</button>
+    </div>
+
+    <div class="divider">or join with code</div>
+
+    <div class="join-row">
+      <input class="input-code" id="join-code-input" maxlength="6" placeholder="ROOM CODE"
+        autocomplete="off" autocorrect="off" spellcheck="false"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+        onkeydown="if(event.key==='Enter')joinRoom()" />
+      <button class="btn btn-secondary" onclick="joinRoom()">Join →</button>
+    </div>
+
+    <!-- Scan QR button (native only) -->
+    <button class="btn btn-secondary btn-full" id="scan-qr-btn" style="display:none" onclick="scanQR()">
+      📷 Scan QR Code
+    </button>
+  </div>
+
+  <!-- ROOM -->
+  <div class="screen" id="screen-room">
+    <div class="card">
+      <div class="card-title">Room Code — tap to copy</div>
+      <div class="room-code-display" onclick="copyRoomCode()">
+        <div class="label">Share this with others</div>
+        <div class="code" id="display-room-code">------</div>
+        <div class="hint">Or scan the QR below with any camera</div>
+      </div>
+      <canvas id="qr-canvas" width="156" height="156" style="margin-top:14px;"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Connected Peers</div>
+      <div class="peers-list" id="peers-list">
+        <div class="empty-state"><div class="icon">📡</div>Waiting for others…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Send Files</div>
+      <div class="drop-zone" id="drop-zone" onclick="pickFiles()">
+        <!-- Fallback for desktop browsers -->
+        <input type="file" id="file-input" multiple onchange="onFileInputChange(event)" onclick="event.stopPropagation()" />
+        <div class="drop-icon">📂</div>
+        <div class="drop-text"><strong>Tap to pick files</strong></div>
+        <div class="drop-text" style="font-size:0.75rem;margin-top:4px">Any type · Any size</div>
+      </div>
+      <div id="selected-files"></div>
+      <button class="btn btn-primary btn-full" id="send-btn" onclick="sendFiles()" disabled style="margin-top:12px">
+        ✦ Send to Selected Peer
+      </button>
+      <p style="font-size:0.7rem;color:var(--muted);margin-top:8px;text-align:center">
+        Select a peer above first, then pick files
+      </p>
+    </div>
+
+    <div class="card" id="transfers-card" style="display:none">
+      <div class="card-title">Active Transfers</div>
+      <div id="transfers-list"></div>
+    </div>
+
+    <div class="card" id="received-card" style="display:none">
+      <div class="card-title">Received Files</div>
+      <div id="received-list"></div>
+    </div>
+
+    <button class="btn btn-danger btn-full" onclick="leaveRoom()">Leave Room</button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- ═══════════ QR ENCODER (inline, no CDN) ═══════════ -->
+<script>
+/* Minimal QR encoder — MIT, adapted from davidshimjs/qrcodejs */
+(function(){var a={L:1,M:0,Q:3,H:2};function b(el,opt){this._el=el;this._opt=opt||{};this._opt.correctLevel=this._opt.correctLevel||a.M;this.makeCode(this._opt.text);}b.prototype.makeCode=function(t){this._q=new c(t,this._opt.correctLevel);var cv=this._el,ctx=cv.getContext('2d'),n=this._q.getModuleCount(),cs=Math.floor(cv.width/n);ctx.fillStyle='#111118';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#a78bfa';for(var r=0;r<n;r++)for(var col=0;col<n;col++)if(this._q.isDark(r,col))ctx.fillRect(col*cs,r*cs,cs,cs);};function c(d,ecl){this.typeNumber=-1;this.errorCorrectLevel=ecl;this.modules=null;this.moduleCount=0;this.dataCache=null;this.dataList=[];this.addData(d);this.make();}c.prototype={addData:function(d){this.dataList.push(new n(d));this.dataCache=null;},isDark:function(r,col){return this.modules[r][col];},getModuleCount:function(){return this.moduleCount;},make:function(){this.typeNumber=1;for(var t=1;t<40;t++){var rs=k.getRSBlocks(t,this.errorCorrectLevel);var buf=new o();var tdc=0;for(var i=0;i<rs.length;i++)tdc+=rs[i].dataCount;for(var i=0;i<this.dataList.length;i++){var data=this.dataList[i];buf.put(data.mode,4);buf.put(data.getLength(),m.getLengthInBits(data.mode,t));data.write(buf);}if(buf.getLengthInBits()<=tdc*8){this.typeNumber=t;break;}}this.makeImpl(false,this.getBestMaskPattern());},makeImpl:function(test,mp){this.moduleCount=this.typeNumber*4+17;this.modules=[];for(var r=0;r<this.moduleCount;r++){this.modules[r]=[];for(var col=0;col<this.moduleCount;col++)this.modules[r][col]=null;}this.setupPositionProbePattern(0,0);this.setupPositionProbePattern(this.moduleCount-7,0);this.setupPositionProbePattern(0,this.moduleCount-7);this.setupPositionAdjustPattern();this.setupTimingPattern();this.setupTypeInfo(test,mp);if(this.typeNumber>=7)this.setupTypeNumber(test);if(this.dataCache==null)this.dataCache=c.createData(this.typeNumber,this.errorCorrectLevel,this.dataList);this.mapData(this.dataCache,mp);},setupPositionProbePattern:function(r,col){for(var dr=-1;dr<=7;dr++){if(r+dr<=-1||this.moduleCount<=r+dr)continue;for(var dc=-1;dc<=7;dc++){if(col+dc<=-1||this.moduleCount<=col+dc)continue;this.modules[r+dr][col+dc]=(0<=dr&&dr<=6&&(dc==0||dc==6))||(0<=dc&&dc<=6&&(dr==0||dr==6))||(2<=dr&&dr<=4&&2<=dc&&dc<=4);}}},getBestMaskPattern:function(){var min=0,pat=0;for(var i=0;i<8;i++){this.makeImpl(true,i);var lp=m.getLostPoint(this);if(i==0||min>lp){min=lp;pat=i;}}return pat;},setupTimingPattern:function(){for(var r=8;r<this.moduleCount-8;r++)if(this.modules[r][6]==null)this.modules[r][6]=(r%2==0);for(var col=8;col<this.moduleCount-8;col++)if(this.modules[6][col]==null)this.modules[6][col]=(col%2==0);},setupPositionAdjustPattern:function(){var pos=m.getPatternPosition(this.typeNumber);for(var i=0;i<pos.length;i++)for(var j=0;j<pos.length;j++){if(this.modules[pos[i]][pos[j]]!=null)continue;for(var r=-2;r<=2;r++)for(var col=-2;col<=2;col++)this.modules[pos[i]+r][pos[j]+col]=(r==-2||r==2||col==-2||col==2||(r==0&&col==0));}},setupTypeNumber:function(test){var bits=m.getBCHTypeNumber(this.typeNumber);for(var i=0;i<18;i++)this.modules[Math.floor(i/3)][i%3+this.moduleCount-8-3]=(!test&&((bits>>i)&1)==1);for(var i=0;i<18;i++)this.modules[i%3+this.moduleCount-8-3][Math.floor(i/3)]=(!test&&((bits>>i)&1)==1);},setupTypeInfo:function(test,mp){var data=(this.errorCorrectLevel<<3)|mp;var bits=m.getBCHTypeInfo(data);for(var i=0;i<15;i++){var mod=(!test&&((bits>>i)&1)==1);if(i<6)this.modules[i][8]=mod;else if(i<8)this.modules[i+1][8]=mod;else this.modules[this.moduleCount-15+i][8]=mod;}for(var i=0;i<15;i++){var mod=(!test&&((bits>>i)&1)==1);if(i<8)this.modules[8][this.moduleCount-i-1]=mod;else if(i<9)this.modules[8][15-i-1+1]=mod;else this.modules[8][15-i-1]=mod;}this.modules[this.moduleCount-8][8]=(!test);},mapData:function(data,mp){var inc=-1,row=this.moduleCount-1,bi=7,by=0;for(var col=this.moduleCount-1;col>0;col-=2){if(col==6)col--;while(true){for(var c=0;c<2;c++){if(this.modules[row][col-c]==null){var dark=by<data.length?((data[by]>>>bi)&1)==1:false;if(m.getMask(mp,row,col-c))dark=!dark;this.modules[row][col-c]=dark;bi--;if(bi==-1){by++;bi=7;}}}row+=inc;if(row<0||this.moduleCount<=row){row-=inc;inc=-inc;break;}}}}};c.PAD0=0xEC;c.PAD1=0x11;c.createData=function(tn,ecl,dl){var rs=k.getRSBlocks(tn,ecl);var buf=new o();for(var i=0;i<dl.length;i++){var d=dl[i];buf.put(d.mode,4);buf.put(d.getLength(),m.getLengthInBits(d.mode,tn));d.write(buf);}var tdc=0;for(var i=0;i<rs.length;i++)tdc+=rs[i].dataCount;if(buf.getLengthInBits()>tdc*8)throw new Error('overflow');if(buf.getLengthInBits()+4<=tdc*8)buf.put(0,4);while(buf.getLengthInBits()%8!=0)buf.putBit(false);while(true){if(buf.getLengthInBits()>=tdc*8)break;buf.put(c.PAD0,8);if(buf.getLengthInBits()>=tdc*8)break;buf.put(c.PAD1,8);}return c.createBytes(buf,rs);};c.createBytes=function(buf,rs){var offset=0,mdc=0,mec=0,dcd=[],ecd=[];for(var r=0;r<rs.length;r++){var dc=rs[r].dataCount,ec=rs[r].totalCount-dc;mdc=Math.max(mdc,dc);mec=Math.max(mec,ec);dcd[r]=[];for(var i=0;i<dc;i++)dcd[r][i]=0xff&buf.buffer[i+offset];offset+=dc;var rsp=m.getErrorCorrectPolynomial(ec);var raw=new p(dcd[r],rsp.getLength()-1);var mod=raw.mod(rsp);ecd[r]=[];for(var i=0;i<rsp.getLength()-1;i++){var mi=i+mod.getLength()-ecd[r].length;ecd[r][i]=(mi>=0)?mod.get(mi):0;}}var tcc=0;for(var i=0;i<rs.length;i++)tcc+=rs[i].totalCount;var data=[],idx=0;for(var i=0;i<mdc;i++)for(var r=0;r<rs.length;r++)if(i<dcd[r].length)data[idx++]=dcd[r][i];for(var i=0;i<mec;i++)for(var r=0;r<rs.length;r++)if(i<ecd[r].length)data[idx++]=ecd[r][i];return data;};var m={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:(1<<10)|(1<<8)|(1<<5)|(1<<4)|(1<<2)|(1<<1)|(1<<0),G18:(1<<12)|(1<<11)|(1<<10)|(1<<9)|(1<<8)|(1<<5)|(1<<2)|(1<<0),G15_MASK:(1<<14)|(1<<12)|(1<<10)|(1<<4)|(1<<1),getBCHTypeInfo:function(d){var x=d<<10;while(m.getBCHDigit(x)-m.getBCHDigit(m.G15)>=0)x^=(m.G15<<(m.getBCHDigit(x)-m.getBCHDigit(m.G15)));return((d<<10)|x)^m.G15_MASK;},getBCHTypeNumber:function(d){var x=d<<12;while(m.getBCHDigit(x)-m.getBCHDigit(m.G18)>=0)x^=(m.G18<<(m.getBCHDigit(x)-m.getBCHDigit(m.G18)));return(d<<12)|x;},getBCHDigit:function(d){var dg=0;while(d!=0){dg++;d>>>=1;}return dg;},getPatternPosition:function(t){return m.PATTERN_POSITION_TABLE[t-1];},getMask:function(mp,i,j){switch(mp){case 0:return(i+j)%2==0;case 1:return i%2==0;case 2:return j%3==0;case 3:return(i+j)%3==0;case 4:return(Math.floor(i/2)+Math.floor(j/3))%2==0;case 5:return(i*j)%2+(i*j)%3==0;case 6:return((i*j)%2+(i*j)%3)%2==0;case 7:return((i*j)%3+(i+j)%2)%2==0;}},getErrorCorrectPolynomial:function(ecl){var a=new p([1],0);for(var i=0;i<ecl;i++)a=a.multiply(new p([1,q.gexp(i)],0));return a;},getLengthInBits:function(mode,t){if(1<=t&&t<10){switch(mode){case 1:return 10;case 2:return 9;case 4:return 8;case 8:return 8;}}else if(t<27){switch(mode){case 1:return 12;case 2:return 11;case 4:return 16;case 8:return 10;}}else{switch(mode){case 1:return 14;case 2:return 13;case 4:return 16;case 8:return 12;}}},getLostPoint:function(qr){var n=qr.getModuleCount(),lp=0;for(var r=0;r<n;r++)for(var col=0;col<n;col++){var sc=0,dark=qr.isDark(r,col);for(var dr=-1;dr<=1;dr++){if(r+dr<0||n<=r+dr)continue;for(var dc=-1;dc<=1;dc++){if(col+dc<0||n<=col+dc)continue;if(dr==0&&dc==0)continue;if(dark==qr.isDark(r+dr,col+dc))sc++;}}if(sc>5)lp+=(3+sc-5);}for(var r=0;r<n-1;r++)for(var col=0;col<n-1;col++){var cnt=0;if(qr.isDark(r,col))cnt++;if(qr.isDark(r+1,col))cnt++;if(qr.isDark(r,col+1))cnt++;if(qr.isDark(r+1,col+1))cnt++;if(cnt==0||cnt==4)lp+=3;}for(var r=0;r<n;r++)for(var col=0;col<n-6;col++){if(qr.isDark(r,col)&&!qr.isDark(r,col+1)&&qr.isDark(r,col+2)&&qr.isDark(r,col+3)&&qr.isDark(r,col+4)&&!qr.isDark(r,col+5)&&qr.isDark(r,col+6))lp+=40;}for(var col=0;col<n;col++)for(var r=0;r<n-6;r++){if(qr.isDark(r,col)&&!qr.isDark(r+1,col)&&qr.isDark(r+2,col)&&qr.isDark(r+3,col)&&qr.isDark(r+4,col)&&!qr.isDark(r+5,col)&&qr.isDark(r+6,col))lp+=40;}var dc=0;for(var col=0;col<n;col++)for(var r=0;r<n;r++)if(qr.isDark(r,col))dc++;lp+=Math.abs(100*dc/n/n-50)/5*10;return lp;}};var q={glog:function(n){return q.LOG_TABLE[n];},gexp:function(n){while(n<0)n+=255;while(n>=256)n-=255;return q.EXP_TABLE[n];},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)};for(var i=0;i<8;i++)q.EXP_TABLE[i]=1<<i;for(var i=8;i<256;i++)q.EXP_TABLE[i]=q.EXP_TABLE[i-4]^q.EXP_TABLE[i-5]^q.EXP_TABLE[i-6]^q.EXP_TABLE[i-8];for(var i=0;i<255;i++)q.LOG_TABLE[q.EXP_TABLE[i]]=i;function p(num,shift){this.num=new Array(num.length+shift);for(var i=0;i<num.length;i++)this.num[i]=num[i];}p.prototype={get:function(i){return this.num[i];},getLength:function(){return this.num.length;},multiply:function(e){var num=new Array(this.getLength()+e.getLength()-1);for(var i=0;i<this.getLength();i++)for(var j=0;j<e.getLength();j++)num[i+j]^=q.gexp(q.glog(this.get(i))+q.glog(e.get(j)));return new p(num,0);},mod:function(e){if(this.getLength()-e.getLength()<0)return this;var ratio=q.glog(this.get(0))-q.glog(e.get(0));var num=new Array(this.getLength());for(var i=0;i<this.getLength();i++)num[i]=this.get(i);for(var i=0;i<e.getLength();i++)num[i]^=q.gexp(q.glog(e.get(i))+ratio);return new p(num,0).mod(e);}};function k(){}k.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]];k.getRSBlocks=function(tn,ecl){var t=k.getRsBlockTable(tn,ecl),len=t.length/3,list=[];for(var i=0;i<len;i++){var cnt=t[i*3+0],tc=t[i*3+1],dc=t[i*3+2];for(var j=0;j<cnt;j++)list.push({totalCount:tc,dataCount:dc});}return list;};k.getRsBlockTable=function(tn,ecl){switch(ecl){case a.L:return k.RS_BLOCK_TABLE[(tn-1)*4+0];case a.M:return k.RS_BLOCK_TABLE[(tn-1)*4+1];case a.Q:return k.RS_BLOCK_TABLE[(tn-1)*4+2];case a.H:return k.RS_BLOCK_TABLE[(tn-1)*4+3];}};function o(){this.buffer=[];this.length=0;}o.prototype={get:function(i){return((this.buffer[Math.floor(i/8)]>>>(7-i%8))&1)==1;},put:function(num,len){for(var i=0;i<len;i++)this.putBit(((num>>>(len-i-1))&1)==1);},getLengthInBits:function(){return this.length;},putBit:function(bit){var bi=Math.floor(this.length/8);if(this.buffer.length<=bi)this.buffer.push(0);if(bit)this.buffer[bi]|=(0x80>>>(this.length%8));this.length++;}};function n(data){this.mode=4;this.data=data;}n.prototype={getLength:function(){return this.data.length;},write:function(buf){for(var i=0;i<this.data.length;i++)buf.put(this.data.charCodeAt(i),8);}};window.QRCode=b;})();
+</script>
+
+<!-- ═══════════ CAPACITOR BRIDGE ═══════════ -->
+<script>
+// Capacitor plugins — loaded dynamically. These no-op gracefully in browser.
+let KeepAwake, Filesystem, FilePicker, Share, LocalNotifications, Haptics, CapApp;
+let isNative = false;
+let platform = 'web';
+
+async function loadCapacitor() {
+  try {
+    // @capacitor/core is loaded by the native runtime when running as app
+    // In browser, window.Capacitor is undefined → we skip
+    if (!window.Capacitor) return;
+    isNative = true;
+    platform = window.Capacitor.getPlatform(); // 'android' | 'ios'
+
+    const core = window.Capacitor.Plugins;
+    KeepAwake       = core.KeepAwake;
+    Filesystem      = core.Filesystem;
+    Share           = core.Share;
+    LocalNotifications = core.LocalNotifications;
+    Haptics         = core.Haptics;
+    CapApp          = core.App;
+    FilePicker      = core.FilePicker;  // @capawesome/capacitor-file-picker
+
+    // Update UI
+    const badge = document.getElementById('platform-badge');
+    badge.textContent = platform === 'android' ? 'Android' : 'iOS';
+    badge.classList.add('native');
+
+    // Show scan QR button
+    document.getElementById('scan-qr-btn').style.display = 'flex';
+
+    // Request notification permission
+    if (LocalNotifications) {
+      await LocalNotifications.requestPermissions();
+    }
+
+    // Handle hardware back button (Android)
+    if (CapApp) {
+      CapApp.addListener('backButton', ({ canGoBack }) => {
+        if (!canGoBack && roomCode) leaveRoom();
+      });
+    }
+
+    console.log('[MyDrop] Running native on', platform);
+  } catch (e) {
+    console.log('[MyDrop] Running in browser mode');
+  }
+}
+</script>
+
+<!-- ═══════════ MAIN APP LOGIC ═══════════ -->
+<script>
+// ─── CONFIG ───────────────────────────────────────────
+// Change this to your deployed signaling server URL
+const SERVER_URL = (() => {
+  if (window.Capacitor) {
+    // Native app — must point to your deployed server
+    return 'wss://YOUR_SERVER_DOMAIN:3001';
+  }
+  const h = window.location.hostname;
+  return (h === 'localhost' || h === '127.0.0.1')
+    ? `ws://${h}:3001`
+    : `wss://${h}:3001`;
+})();
+
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  // Add TURN here for production (see README)
+];
+
+const CHUNK_SIZE = 64 * 1024; // 64KB
+
+// ─── STATE ────────────────────────────────────────────
+let ws = null;
+let myPeerId = null;
+let roomCode = null;
+let selectedPeerId = null;
+let selectedFiles = [];    // { name, size, data: File | {base64, mimeType} }
+const peers = new Map();   // peerId → { pc, dc, state }
+const receiveBuffers = new Map();
+const receivedFiles = [];
+let transferStartTime = 0;
+
+// ─── UTILS ────────────────────────────────────────────
+function fmt(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  if (b < 1073741824) return (b/1048576).toFixed(1) + ' MB';
+  return (b/1073741824).toFixed(2) + ' GB';
+}
+function fmtSpeed(bps) {
+  if (bps < 1024) return bps.toFixed(0) + ' B/s';
+  if (bps < 1048576) return (bps/1024).toFixed(0) + ' KB/s';
+  return (bps/1048576).toFixed(1) + ' MB/s';
+}
+function emoji(name) {
+  const e = name.split('.').pop()?.toLowerCase();
+  const m = {mp4:'🎬',mkv:'🎬',mov:'🎬',avi:'🎬',mp3:'🎵',wav:'🎵',flac:'🎵',pdf:'📄',doc:'📝',docx:'📝',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🖼️',webp:'🖼️',zip:'📦',rar:'📦',tar:'📦',py:'🐍',js:'⚙️',ts:'⚙️',html:'🌐',apk:'📱',exe:'💻',dmg:'💿',iso:'💿'};
+  return m[e] || '📁';
+}
+function toast(msg, type='info') {
+  const d = document.createElement('div');
+  d.className = `toast ${type}`;
+  d.textContent = msg;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(() => d.remove(), 2900);
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function setDot(state) {
+  const d = document.getElementById('conn-dot');
+  d.className = 'status-dot ' + (state === 'connected' ? 'online' : state === 'error' ? 'error' : '');
+}
+
+// ─── KEEP AWAKE ───────────────────────────────────────
+async function enableKeepAwake() {
+  const badge = document.getElementById('awake-badge');
+  try {
+    if (isNative && KeepAwake) {
+      await KeepAwake.keepAwake();
+      badge.textContent = '☀ awake';
+      badge.classList.add('active');
+    } else if ('wakeLock' in navigator) {
+      const wl = await navigator.wakeLock.request('screen');
+      badge.textContent = '☀ awake';
+      badge.classList.add('active');
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible') {
+          try { await navigator.wakeLock.request('screen'); } catch {}
+        }
+      });
+    }
+  } catch {}
+}
+
+async function disableKeepAwake() {
+  try {
+    if (isNative && KeepAwake) await KeepAwake.allowSleep();
+  } catch {}
+  const badge = document.getElementById('awake-badge');
+  badge.textContent = '☽ screen';
+  badge.classList.remove('active');
+}
+
+// ─── NATIVE NOTIFICATIONS ─────────────────────────────
+async function notifyReceived(name) {
+  if (!isNative || !LocalNotifications) return;
+  try {
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: Date.now(),
+        title: 'MyDrop — File Received',
+        body: `"${name}" is ready to save`,
+        schedule: { at: new Date(Date.now() + 100) },
+        smallIcon: 'ic_stat_notify',
+      }]
+    });
+  } catch {}
+}
+
+async function hapticSuccess() {
+  if (!isNative || !Haptics) return;
+  try { await Haptics.impact({ style: 'MEDIUM' }); } catch {}
+}
+
+// ─── FILE PICKER ──────────────────────────────────────
+async function pickFiles() {
+  if (isNative && FilePicker) {
+    try {
+      const result = await FilePicker.pickFiles({ multiple: true, readData: true });
+      selectedFiles = result.files.map(f => ({
+        name: f.name,
+        size: f.size,
+        isNative: true,
+        // base64 data from native picker
+        base64: f.data,
+        mimeType: f.mimeType || 'application/octet-stream',
+      }));
+      renderSelectedFiles();
+      updateSendBtn();
+    } catch (e) {
+      if (!e.message?.includes('cancelled')) toast('Could not pick file', 'error');
+    }
+  } else {
+    // Browser: trigger hidden file input
+    document.getElementById('file-input').click();
+  }
+}
+
+function onFileInputChange(event) {
+  selectedFiles = [...event.target.files].map(f => ({ name: f.name, size: f.size, file: f }));
+  renderSelectedFiles();
+  updateSendBtn();
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx, 1);
+  renderSelectedFiles();
+  updateSendBtn();
+}
+
+function renderSelectedFiles() {
+  const c = document.getElementById('selected-files');
+  c.innerHTML = '';
+  selectedFiles.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'file-selected';
+    d.innerHTML = `
+      <div class="file-icon">${emoji(f.name)}</div>
+      <div class="file-meta">
+        <div class="file-name">${f.name}</div>
+        <div class="file-size">${fmt(f.size)}</div>
+      </div>
+      <button class="file-remove" onclick="removeFile(${i})">✕</button>
+    `;
+    c.appendChild(d);
+  });
+}
+
+// ─── COPY ROOM CODE ───────────────────────────────────
+async function copyRoomCode() {
+  try {
+    await navigator.clipboard.writeText(roomCode);
+    toast('Code copied!', 'success');
+    if (isNative && Haptics) await Haptics.impact({ style: 'LIGHT' });
+  } catch {
+    toast(roomCode, 'info');
+  }
+}
+
+// ─── QR SCAN (native) ─────────────────────────────────
+async function scanQR() {
+  // Use BarcodeScanner plugin if available, else open camera via URL scheme
+  toast('Point camera at QR code', 'info');
+  // The simplest approach: if @capacitor-community/barcode-scanner is installed:
+  // const { BarcodeScanner } = window.Capacitor.Plugins;
+  // For now, prompt manual code entry
+  document.getElementById('join-code-input').focus();
+}
+
+// ─── NATIVE FILE SAVE ─────────────────────────────────
+async function saveFileNative(name, blob) {
+  try {
+    // Convert blob to base64
+    const ab = await blob.arrayBuffer();
+    const uint = new Uint8Array(ab);
+    let binary = '';
+    for (let i = 0; i < uint.length; i++) binary += String.fromCharCode(uint[i]);
+    const b64 = btoa(binary);
+
+    await Filesystem.writeFile({
+      path: `Download/${name}`,
+      data: b64,
+      directory: 'DOCUMENTS', // Filesystem.Directory.Documents
+      recursive: true,
+    });
+    toast(`Saved to Documents/${name}`, 'success');
+    return true;
+  } catch (e) {
+    console.error('Filesystem save failed:', e);
+    return false;
+  }
+}
+
+async function shareFile(name, blob) {
+  if (!isNative || !Share) return;
+  try {
+    const ab = await blob.arrayBuffer();
+    const uint = new Uint8Array(ab);
+    let binary = '';
+    for (let i = 0; i < uint.length; i++) binary += String.fromCharCode(uint[i]);
+    const b64 = btoa(binary);
+
+    // First write to temp, then share
+    const path = `tmp_${name}`;
+    await Filesystem.writeFile({
+      path, data: b64,
+      directory: 'CACHE',
+      recursive: true,
+    });
+    const uriResult = await Filesystem.getUri({ path, directory: 'CACHE' });
+    await Share.share({
+      title: name,
+      url: uriResult.uri,
+      dialogTitle: 'Save or share file',
+    });
+  } catch {}
+}
+
+// ─── WEBSOCKET ────────────────────────────────────────
+function connectWS(onReady) {
+  setDot('connecting');
+  try { ws = new WebSocket(SERVER_URL); } catch (e) {
+    toast('Cannot connect to server', 'error'); return;
+  }
+
+  ws.onopen = () => {
+    setDot('connected');
+    const hb = setInterval(() => {
+      if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'heartbeat' }));
+      else clearInterval(hb);
+    }, 20000);
+  };
+  ws.onclose = () => {
+    setDot('error');
+    if (roomCode) {
+      setTimeout(() => connectWS(() => ws.send(JSON.stringify({ type: 'join-room', roomCode }))), 2500);
+    }
+  };
+  ws.onerror = () => setDot('error');
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    switch (msg.type) {
+      case 'assigned-id': myPeerId = msg.peerId; if (onReady) onReady(); break;
+      case 'room-created': onRoomCreated(msg); break;
+      case 'room-joined':  onRoomJoined(msg); break;
+      case 'peer-joined':  onPeerJoined(msg.peerId); break;
+      case 'peer-left':    onPeerLeft(msg.peerId); break;
+      case 'offer':        handleOffer(msg); break;
+      case 'answer':       handleAnswer(msg); break;
+      case 'ice-candidate':handleIce(msg); break;
+      case 'error':        toast(msg.message, 'error'); break;
+    }
+  };
+}
+
+// ─── ROOM ─────────────────────────────────────────────
+function createRoom() { connectWS(() => ws.send(JSON.stringify({ type: 'create-room' }))); }
+function joinRoom() {
+  const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+  if (code.length < 4) { toast('Enter a room code', 'error'); return; }
+  connectWS(() => ws.send(JSON.stringify({ type: 'join-room', roomCode: code })));
+}
+
+function onRoomCreated(msg) {
+  roomCode = msg.roomCode; myPeerId = msg.peerId;
+  renderRoom(); enableKeepAwake();
+}
+function onRoomJoined(msg) {
+  roomCode = msg.roomCode; myPeerId = msg.peerId;
+  msg.peers.forEach(pid => initiateConnection(pid));
+  renderRoom(); enableKeepAwake();
+}
+function onPeerJoined(peerId) { renderPeerList(); toast('Someone joined the room!', 'success'); }
+function onPeerLeft(peerId) {
+  const p = peers.get(peerId); if (p) { try { p.pc.close(); } catch {} peers.delete(peerId); }
+  if (selectedPeerId === peerId) { selectedPeerId = null; updateSendBtn(); }
+  renderPeerList();
+  toast('Peer disconnected', 'info');
+}
+function leaveRoom() {
+  peers.forEach(p => { try { p.pc.close(); } catch {} }); peers.clear();
+  if (ws) { ws.close(); ws = null; }
+  roomCode = null; myPeerId = null; selectedPeerId = null; selectedFiles = [];
+  disableKeepAwake();
+  showScreen('screen-lobby');
+}
+
+// ─── RENDER ───────────────────────────────────────────
+function renderRoom() {
+  showScreen('screen-room');
+  document.getElementById('display-room-code').textContent = roomCode;
+  const joinUrl = `${window.location.origin}${window.location.pathname}?code=${roomCode}`;
+  try { new QRCode(document.getElementById('qr-canvas'), { text: joinUrl, correctLevel: 1 }); } catch {}
+  renderPeerList();
+}
+
+function renderPeerList() {
+  const list = document.getElementById('peers-list');
+  if (peers.size === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📡</div>Waiting for others…</div>';
+    return;
+  }
+  list.innerHTML = '';
+  peers.forEach((p, pid) => {
+    const state = p.state || 'connecting';
+    const sel = pid === selectedPeerId;
+    const d = document.createElement('div');
+    d.className = 'peer-item' + (sel ? ' selected' : '');
+    d.innerHTML = `
+      <div class="peer-avatar">${state === 'connected' ? '💻' : '⏳'}</div>
+      <div class="peer-info">
+        <div class="peer-name">Peer · ${pid.slice(0,6)}</div>
+        <div class="peer-id">${pid.slice(0,20)}…</div>
+      </div>
+      <span class="peer-conn-status ${state}">${state === 'connected' ? '● Live' : '○ …'}</span>
+    `;
+    d.onclick = () => {
+      if (state === 'connected') { selectedPeerId = pid; renderPeerList(); updateSendBtn(); hapticSuccess(); }
+    };
+    list.appendChild(d);
+  });
+}
+
+function updateSendBtn() {
+  const btn = document.getElementById('send-btn');
+  btn.disabled = !selectedPeerId || selectedFiles.length === 0;
+  btn.textContent = (selectedPeerId && selectedFiles.length)
+    ? `✦ Send ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''}`
+    : '✦ Send to Selected Peer';
+}
+
+// ─── WEBRTC ───────────────────────────────────────────
+function createPC(peerId) {
+  const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  pc.onicecandidate = e => {
+    if (e.candidate) ws.send(JSON.stringify({ type: 'ice-candidate', targetPeerId: peerId, candidate: e.candidate }));
+  };
+  pc.onconnectionstatechange = () => {
+    const p = peers.get(peerId);
+    if (p) { p.state = pc.connectionState === 'connected' ? 'connected' : 'connecting'; renderPeerList(); }
+  };
+  return pc;
+}
+
+function initiateConnection(peerId) {
+  const pc = createPC(peerId);
+  const dc = pc.createDataChannel('mydrop', { ordered: true });
+  setupDC(dc, peerId);
+  peers.set(peerId, { pc, dc, state: 'connecting' });
+  pc.createOffer().then(o => { pc.setLocalDescription(o); ws.send(JSON.stringify({ type: 'offer', targetPeerId: peerId, offer: o })); });
+}
+
+async function handleOffer(msg) {
+  const peerId = msg.fromPeerId;
+  const pc = createPC(peerId);
+  peers.set(peerId, { pc, dc: null, state: 'connecting' });
+  pc.ondatachannel = e => { const p = peers.get(peerId); if (p) { p.dc = e.channel; setupDC(e.channel, peerId); } };
+  await pc.setRemoteDescription(msg.offer);
+  const ans = await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  ws.send(JSON.stringify({ type: 'answer', targetPeerId: peerId, answer: ans }));
+}
+async function handleAnswer(msg) { const p = peers.get(msg.fromPeerId); if (p) await p.pc.setRemoteDescription(msg.answer); }
+async function handleIce(msg) { const p = peers.get(msg.fromPeerId); if (p) try { await p.pc.addIceCandidate(msg.candidate); } catch {} }
+
+// ─── DATA CHANNEL — RECEIVE ───────────────────────────
+function setupDC(dc, fromPeerId) {
+  dc.binaryType = 'arraybuffer';
+  dc.bufferedAmountLowThreshold = 1 * 1024 * 1024;
+  dc.onopen = () => { const p = peers.get(fromPeerId); if (p) { p.state = 'connected'; renderPeerList(); } };
+  dc.onmessage = (e) => {
+    if (typeof e.data === 'string') {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'meta') {
+        receiveBuffers.set(`${fromPeerId}:${msg.transferId}`, {
+          transferId: msg.transferId, name: msg.name, size: msg.size,
+          chunks: [], received: 0, startTime: Date.now(),
+        });
+        updateRxProgress(`${fromPeerId}:${msg.transferId}`, 0, msg.name, msg.size);
+        toast(`Receiving "${msg.name}"…`, 'info');
+      } else if (msg.type === 'end') {
+        finalizeReceive(`${fromPeerId}:${msg.transferId}`);
+      }
+    } else {
+      const key = [...receiveBuffers.keys()].find(k => k.startsWith(fromPeerId + ':'));
+      if (!key) return;
+      const buf = receiveBuffers.get(key);
+      buf.chunks.push(e.data);
+      buf.received += e.data.byteLength;
+      const elapsed = (Date.now() - buf.startTime) / 1000;
+      const speed = elapsed > 0 ? buf.received / elapsed : 0;
+      updateRxProgress(key, buf.received / buf.size, buf.name, buf.size, speed);
+    }
+  };
+}
+
+function updateRxProgress(key, ratio, name, size, speed = 0) {
+  document.getElementById('transfers-card').style.display = 'block';
+  const ek = CSS.escape(key);
+  let card = document.getElementById('txr-' + ek);
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'transfer-card';
+    card.id = 'txr-' + ek;
+    card.innerHTML = `
+      <div class="transfer-header">
+        <span class="transfer-name">${emoji(name)} ${name}</span>
+        <span class="transfer-percent" id="pct-${ek}">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="fill-${ek}"></div></div>
+      <div class="transfer-meta">
+        <span>↓ Receiving · <span class="transfer-speed" id="spd-${ek}">…</span></span>
+        <span>${fmt(size)}</span>
+      </div>
+    `;
+    document.getElementById('transfers-list').appendChild(card);
+  }
+  const pct = Math.round(ratio * 100);
+  const fillEl = document.getElementById('fill-' + ek);
+  const pctEl  = document.getElementById('pct-'  + ek);
+  const spdEl  = document.getElementById('spd-'  + ek);
+  if (fillEl) fillEl.style.width = pct + '%';
+  if (pctEl)  pctEl.textContent  = pct + '%';
+  if (spdEl && speed > 0) spdEl.textContent = fmtSpeed(speed);
+}
+
+async function finalizeReceive(key) {
+  const buf = receiveBuffers.get(key);
+  if (!buf) return;
+  const blob = new Blob(buf.chunks);
+  receiveBuffers.delete(key);
+
+  // Remove progress card
+  const ek = CSS.escape(key);
+  const card = document.getElementById('txr-' + ek);
+  if (card) card.remove();
+  if (!document.getElementById('transfers-list').children.length)
+    document.getElementById('transfers-card').style.display = 'none';
+
+  receivedFiles.push({ name: buf.name, size: buf.size, blob });
+  renderReceivedFiles();
+  await hapticSuccess();
+  await notifyReceived(buf.name);
+  toast(`"${buf.name}" received ✓`, 'success');
+}
+
+function renderReceivedFiles() {
+  document.getElementById('received-card').style.display = 'block';
+  const list = document.getElementById('received-list');
+  list.innerHTML = '';
+  receivedFiles.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'received-item';
+    const saveId = `save-${i}`;
+    d.innerHTML = `
+      <div style="font-size:1.5rem">${emoji(f.name)}</div>
+      <div class="file-meta">
+        <div class="file-name">${f.name}</div>
+        <div class="file-size">${fmt(f.size)}</div>
+      </div>
+      <button class="save-btn" id="${saveId}" onclick="saveFile(${i}, this)">
+        ${isNative ? '↓ Save' : '↓ Download'}
+      </button>
+    `;
+    if (isNative && Share) {
+      // Add share button for native
+      d.querySelector('.save-btn').insertAdjacentHTML('afterend',
+        `<button class="save-btn" onclick="shareFile('${f.name}', receivedFiles[${i}].blob)" style="margin-left:6px">⬆ Share</button>`
+      );
+    }
+    list.appendChild(d);
+  });
+}
+
+async function saveFile(idx, btn) {
+  const f = receivedFiles[idx];
+  if (!f) return;
+
+  if (isNative && Filesystem) {
+    const saved = await saveFileNative(f.name, f.blob);
+    if (saved) { btn.textContent = '✓ Saved'; btn.classList.add('saved'); }
+  } else {
+    const url = URL.createObjectURL(f.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = f.name; a.click();
+    URL.revokeObjectURL(url);
+    btn.textContent = '✓ Done'; btn.classList.add('saved');
+  }
+  hapticSuccess();
+}
+
+// ─── SEND ─────────────────────────────────────────────
+// Drag & drop for desktop
+document.getElementById('drop-zone').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); });
+document.getElementById('drop-zone').addEventListener('dragleave', e => e.currentTarget.classList.remove('drag-over'));
+document.getElementById('drop-zone').addEventListener('drop', e => {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  selectedFiles = [...e.dataTransfer.files].map(f => ({ name: f.name, size: f.size, file: f }));
+  renderSelectedFiles(); updateSendBtn();
+});
+
+async function sendFiles() {
+  if (!selectedPeerId || selectedFiles.length === 0) return;
+  const p = peers.get(selectedPeerId);
+  if (!p?.dc || p.dc.readyState !== 'open') { toast('Peer not ready', 'error'); return; }
+  document.getElementById('send-btn').disabled = true;
+  for (const f of selectedFiles) await sendOneFile(f, p.dc);
+  document.getElementById('send-btn').disabled = false;
+  toast('All files sent ✓', 'success');
+  hapticSuccess();
+}
+
+function sendOneFile(fileObj, dc) {
+  return new Promise(async (resolve) => {
+    const transferId = Math.random().toString(36).slice(2);
+    dc.send(JSON.stringify({ type: 'meta', transferId, name: fileObj.name, size: fileObj.size }));
+
+    // Progress card
+    document.getElementById('transfers-card').style.display = 'block';
+    const key = 'send-' + transferId;
+    const card = document.createElement('div');
+    card.className = 'transfer-card'; card.id = 'txr-' + key;
+    card.innerHTML = `
+      <div class="transfer-header">
+        <span class="transfer-name">${emoji(fileObj.name)} ${fileObj.name}</span>
+        <span class="transfer-percent" id="pct-${key}">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="fill-${key}"></div></div>
+      <div class="transfer-meta">
+        <span>↑ Sending · <span class="transfer-speed" id="spd-${key}">…</span></span>
+        <span>${fmt(fileObj.size)}</span>
+      </div>
+    `;
+    document.getElementById('transfers-list').appendChild(card);
+
+    const startTime = Date.now();
+    let offset = 0;
+
+    function updateSendProgress(sent) {
+      const pct = Math.round(sent / fileObj.size * 100);
+      const elapsed = (Date.now() - startTime) / 1000;
+      const speed = elapsed > 0 ? sent / elapsed : 0;
+      const fillEl = document.getElementById('fill-' + key);
+      const pctEl  = document.getElementById('pct-'  + key);
+      const spdEl  = document.getElementById('spd-'  + key);
+      if (fillEl) fillEl.style.width = pct + '%';
+      if (pctEl)  pctEl.textContent  = pct + '%';
+      if (spdEl)  spdEl.textContent  = fmtSpeed(speed);
+    }
+
+    // ── NATIVE: base64 → ArrayBuffer chunks ──
+    if (fileObj.isNative && fileObj.base64) {
+      const binary = atob(fileObj.base64);
+      const totalBytes = binary.length;
+      let pos = 0;
+      function sendNativeChunk() {
+        if (dc.bufferedAmount > dc.bufferedAmountLowThreshold) {
+          dc.onbufferedamountlow = () => { dc.onbufferedamountlow = null; sendNativeChunk(); };
+          return;
+        }
+        if (pos >= totalBytes) {
+          dc.send(JSON.stringify({ type: 'end', transferId }));
+          updateSendProgress(totalBytes);
+          setTimeout(() => { const c = document.getElementById('txr-' + key); if (c) c.remove(); if (!document.getElementById('transfers-list').children.length) document.getElementById('transfers-card').style.display = 'none'; }, 1200);
+          resolve(); return;
+        }
+        const end = Math.min(pos + CHUNK_SIZE, totalBytes);
+        const chunk = new Uint8Array(end - pos);
+        for (let i = pos; i < end; i++) chunk[i - pos] = binary.charCodeAt(i);
+        dc.send(chunk.buffer);
+        pos = end;
+        updateSendProgress(pos);
+        sendNativeChunk();
+      }
+      sendNativeChunk();
+    } else {
+      // ── BROWSER: FileReader chunks ──
+      const reader = new FileReader();
+      function sendBrowserChunk() {
+        if (dc.bufferedAmount > dc.bufferedAmountLowThreshold) {
+          dc.onbufferedamountlow = () => { dc.onbufferedamountlow = null; sendBrowserChunk(); };
+          return;
+        }
+        if (offset >= fileObj.size) {
+          dc.send(JSON.stringify({ type: 'end', transferId }));
+          updateSendProgress(fileObj.size);
+          setTimeout(() => { const c = document.getElementById('txr-' + key); if (c) c.remove(); if (!document.getElementById('transfers-list').children.length) document.getElementById('transfers-card').style.display = 'none'; }, 1200);
+          resolve(); return;
+        }
+        reader.readAsArrayBuffer(fileObj.file.slice(offset, offset + CHUNK_SIZE));
+      }
+      reader.onload = e => {
+        dc.send(e.target.result);
+        offset += e.target.result.byteLength;
+        updateSendProgress(offset);
+        sendBrowserChunk();
+      };
+      sendBrowserChunk();
+    }
+  });
+}
+
+// ─── AUTO-JOIN FROM URL ───────────────────────────────
+window.addEventListener('load', async () => {
+  await loadCapacitor();
+  const code = new URLSearchParams(window.location.search).get('code');
+  if (code) { document.getElementById('join-code-input').value = code.toUpperCase(); joinRoom(); }
+});
+</script>
+</body>
+</html>

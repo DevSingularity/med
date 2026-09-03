@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  signaling:
+    build:
+      context: ./signaling-server
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      # Optional TLS (mount certs via volumes below):
+      # - TLS_CERT=/certs/fullchain.pem
+      # - TLS_KEY=/certs/privkey.pem
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # volumes:
+    #   - /etc/letsencrypt/live/yourdomain:/certs:ro
+
+  # Optional: serve the www/ folder as a static web app
+  # Remove this if you only want the signaling server
+  webapp:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      - signaling

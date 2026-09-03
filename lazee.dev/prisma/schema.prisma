@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  username      String?   @unique
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+
+  // Profile fields
+  firstName  String?
+  middleName String?
+  lastName   String?
+
+  gender           String?
+  veteranStatus    String?
+  disabilityStatus String?
+  postalCode       String?
+
+  membership      Membership @default(FREE)
+  credits         Int        @default(200)
+  lastCreditReset DateTime   @default(now())
+  createdAt       DateTime   @default(now())
+  dodoCustomerId  String?
+
+  resumeUrl String?
+
+  countryCode String?
+  phoneNumber String?
+  country     String?
+  city        String?
+  collegeName String?
+  introVideo  String?
+
+  noticePeriod Int? // In days
+  jobType      String?
+
+  // Socials
+  linkedin  String?
+  twitter   String?
+  github    String?
+  portfolio String?
+  telegram  String?
+  other     String?
+  contactEmail String?
+
+  // AI Guidance
+  specificQuestionGuidance String? @db.Text
+
+  // Cover Letter
+  coverLetter String? @db.Text
+
+  // Skills
+  skills String[]
+
+  // CTC
+  currency   String?
+  currentCtc Float?
+
+  resumes     Resume[]
+  experiences Experience[]
+  projects    Project[]
+  educations  Education[]
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  role         String?
+  contribution String?  @db.Text
+  duration     String?
+  activeLink   String?
+  githubLink   String?
+  logoUrl      String?
+  screenshots  String[]
+  stacks       String[]
+  description  String?  @db.Text
+  isTopProject Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Resume {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String // The S3 key
+  url       String // The full public/presigned url or bucket reference
+  name      String // Original filename
+  version   Int      @default(1)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Membership {
+  FREE
+  PRO
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model EarlyAccess {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Experience {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName    String
+  role           String?
+  location       String?
+  companyWebsite String?
+  startDate      DateTime?
+  endDate        DateTime?
+  isCurrent      Boolean   @default(false)
+  description    String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Education {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schoolName   String
+  degree       String?
+  fieldOfStudy String?
+  startDate    DateTime?
+  endDate      DateTime?
+  isCurrent    Boolean   @default(false)
+  description  String?   @db.Text
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
